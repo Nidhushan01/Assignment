@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI-powered FIFA World Cup 2026 match predictor. Get instant predictions, score forecasts, confidence ratings, and tactical analysis for any World Cup matchup." />
+  <meta name="theme-color" content="#060b1a" />
+  <title>World Cup 2026 — AI Match Predictor | tipmaster.de</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Ambient background orbs -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ========================
+       Header
+       ======================== -->
+  <header class="site-header">
+    <div class="container">
+      <div class="logo">
+        <span class="logo-icon" aria-hidden="true">⚽</span>
+        <div class="logo-text">
+          <span class="logo-brand">tipmaster<span class="logo-dot">.de</span></span>
+          <span class="logo-tagline">AI Match Predictor</span>
+        </div>
+      </div>
+      <button class="api-toggle-btn" id="apiToggleBtn" aria-expanded="false" aria-controls="apiPanel">
+        <span class="api-status-dot" id="apiStatusDot" aria-hidden="true"></span>
+        <span id="apiToggleLabel">Set API Key</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================
+       API Key Panel
+       ======================== -->
+  <div class="api-panel" id="apiPanel" role="region" aria-label="API Key Configuration" aria-hidden="true">
+    <div class="container">
+      <div class="api-panel-inner">
+        <label for="apiKeyInput" class="api-label">
+          <span>🔑 OpenAI API Key</span>
+          <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" class="api-link">
+            Get your key →
+          </a>
+        </label>
+        <div class="api-input-row">
+          <input
+            type="password"
+            id="apiKeyInput"
+            class="api-input"
+            placeholder="sk-..."        
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Paste your Gemini API key"
+          />
+          <button id="saveApiBtn" class="btn btn-secondary">Save</button>
+          <button id="clearApiBtn" class="btn btn-ghost">Clear</button>
+        </div>
+        <p class="api-note">
+          🔒 Stored in session memory only — sent exclusively to OpenAI's API. Never logged or shared.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================
+       Main
+       ======================== -->
+  <main class="main" id="main-content">
+    <div class="container">
+
+      <!-- Hero -->
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-badge" aria-hidden="true">
+          <span>🏆</span>
+          <span>FIFA World Cup 2026</span>
+        </div>
+        <h1 class="hero-title" id="heroTitle">
+          Predict the<br />
+          <span class="gradient-text">Perfect Match</span>
+        </h1>
+        <p class="hero-subtitle">
+          Select two nations. Let AI analyze head-to-head history, current form,
+          and tactics to forecast the result.
+        </p>
+      </section>
+
+      <!-- Predictor Card -->
+      <section class="predictor-card glass-card" aria-labelledby="predictorHeading">
+        <h2 class="sr-only" id="predictorHeading">Match Selector</h2>
+
+        <div class="team-selector">
+          <!-- Team A -->
+          <div class="team-column" id="teamAColumn">
+            <label class="team-label" for="teamASelect">Home Team</label>
+            <div class="select-wrapper">
+              <div class="selected-flag" id="teamAFlag" aria-hidden="true">🌍</div>
+              <select id="teamASelect" class="team-select" aria-label="Select the home team">
+                <option value="">Choose a team…</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- VS Badge -->
+          <div class="vs-badge" aria-hidden="true">
+            <span class="vs-text">VS</span>
+            <div class="vs-ring"></div>
+          </div>
+
+          <!-- Team B -->
+          <div class="team-column" id="teamBColumn">
+            <label class="team-label" for="teamBSelect">Away Team</label>
+            <div class="select-wrapper">
+              <div class="selected-flag" id="teamBFlag" aria-hidden="true">🌍</div>
+              <select id="teamBSelect" class="team-select" aria-label="Select the away team">
+                <option value="">Choose a team…</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Validation error -->
+        <div class="error-message" id="validationError" role="alert" aria-live="assertive"></div>
+
+        <!-- Predict button -->
+        <button class="btn btn-predict" id="predictBtn">
+          <span class="btn-icon" aria-hidden="true">⚡</span>
+          <span class="btn-label">Predict Match</span>
+        </button>
+      </section>
+
+      <!-- Loading State -->
+      <div class="loading-overlay" id="loadingOverlay" aria-hidden="true" aria-label="Loading prediction">
+        <div class="loading-card glass-card">
+          <div class="loading-spinner" aria-hidden="true"></div>
+          <p class="loading-title">Analyzing matchup…</p>
+          <p class="loading-sub">AI is crunching stats, history &amp; tactics</p>
+          <div class="loading-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================
+           Result Card
+           ======================== -->
+      <section class="result-section" id="resultSection" aria-live="polite" aria-labelledby="resultTitle" hidden>
+
+        <div class="result-header">
+          <h2 class="result-title" id="resultTitle">Match Prediction</h2>
+          <div class="result-competition" aria-label="Competition">🏆 FIFA World Cup 2026</div>
+        </div>
+
+        <!-- Score display -->
+        <div class="score-card glass-card" aria-label="Predicted score">
+          <div class="score-team">
+            <div class="score-flag" id="resultFlagA" aria-hidden="true"></div>
+            <div class="score-name" id="resultNameA"></div>
+          </div>
+          <div class="score-display" aria-label="Score">
+            <span class="score-num" id="resultScoreA">0</span>
+            <span class="score-sep" aria-hidden="true">–</span>
+            <span class="score-num" id="resultScoreB">0</span>
+          </div>
+          <div class="score-team">
+            <div class="score-flag" id="resultFlagB" aria-hidden="true"></div>
+            <div class="score-name" id="resultNameB"></div>
+          </div>
+        </div>
+
+        <!-- Winner banner -->
+        <div class="winner-banner" id="winnerBanner" aria-live="polite">
+          <span class="winner-trophy" aria-hidden="true">🏆</span>
+          <span class="winner-label" id="winnerLabel"></span>
+        </div>
+
+        <!-- Confidence -->
+        <div class="confidence-card glass-card" aria-label="AI confidence level">
+          <div class="confidence-header">
+            <span class="confidence-title">AI Confidence</span>
+            <span class="confidence-value" id="confidenceValue" aria-live="polite">0%</span>
+          </div>
+          <div class="confidence-bar-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="confidenceTrack">
+            <div class="confidence-bar-fill" id="confidenceBar"></div>
+          </div>
+          <div class="confidence-labels" aria-hidden="true">
+            <span>Uncertain</span>
+            <span>Highly Confident</span>
+          </div>
+        </div>
+
+        <!-- Key Factors -->
+        <div class="factors-card glass-card" id="factorsCard">
+          <h3 class="factors-title">⚽ Key Factors</h3>
+          <ul class="factors-list" id="factorsList" aria-label="Key prediction factors"></ul>
+        </div>
+
+        <!-- Tactical Analysis -->
+        <div class="analysis-card glass-card">
+          <h3 class="analysis-title">📊 Tactical Analysis</h3>
+          <p class="analysis-text" id="analysisText"></p>
+        </div>
+
+        <!-- Predict Again -->
+        <button class="btn btn-secondary predict-again-btn" id="predictAgainBtn">
+          ↩ Predict Another Match
+        </button>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        Powered by <strong>OpenAI gpt-4o-mini</strong> ·
+        Built for <strong>tipmaster.de</strong> ·
+        FIFA World Cup 2026
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
